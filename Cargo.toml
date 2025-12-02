@@ -1,0 +1,7 @@
+[workspace]
+members = [
+    "server",
+    "mock_price"
+, "shared_lib"]
+
+resolver = "2"

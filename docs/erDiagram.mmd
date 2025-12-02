@@ -1,0 +1,150 @@
+erDiagram
+User ||--o{ Order : places
+User ||--o{ Position : has
+Order }o--|| Stock : for
+Position }o--|| Stock : in
+Stock ||--|| StockInfo : has
+Stock ||--o{ StockQuote : has
+Stock }o--o{ Concept: belongs_to
+Stock }o--o{ Industry: belongs_to
+Stock ||--o{ Shareholder : has
+Stock ||--o{ Executive : managed_by
+Stock ||--o{ Dividend : has
+Stock ||--o{ Event : has
+Executive ||--o{ ExecutiveShareChange : makes
+
+User {
+    INT(PK) user_id
+    varchar username
+    varchar password
+    FLOAT balance 
+    DATETIME created_time
+}
+
+Stock {
+    INT(PK) stock_id
+    CHAR(10) stock_code 
+    VARCHAR(50) stock_name 
+    ENUM market_type "市场类型：沪市、深市、创业板"
+    DATETIME listing_date "上市日期"
+    FLOAT open_price "开盘价"
+    FLOAT high_price "最高价"
+    FLOAT low_price "最低价"
+}
+
+StockQuote {
+    INT(PK) quote_id 
+    INT(FK) stock_id 
+    FLOAT current_price "当前价"
+    INT volume "成交量"
+    FLOAT turnover "成交额"
+    FLOAT market_cap "市值"
+    FLOAT turnover_rate "换手率"
+    FLOAT change "涨跌价"
+    FLOAT change_rate "涨跌幅"
+    DATETIME created_time
+}
+
+Order {
+    INT(PK) order_id 
+    INT(FK) user_id 
+    INT(FK) stock_id 
+    ENUM order_type "订单类型：买入、卖出"
+    FLOAT price "委托价格"
+    INT quantity 
+    ENUM status "状态：委托、成交、废单"
+    DATETIME created_time
+    FLOAT profit "利润"
+    FLOAT updated_balance "更新后的余额"
+}
+
+Holding {
+    INT(PK, FK) user_id  
+    INT(PK, FK) stock_id 
+    FLOAT avg_cost 
+    FLOAT quantity 
+    DATETIME last_update_time
+}
+
+StockInfo {
+    INT(PK) info_id 
+    INT(FK) stock_id 
+    FLOAT total_shares "总股本"
+    FLOAT eps "每股收益"
+    FLOAT pe_ratio "市盈率"
+    FLOAT navps "每股净资产"
+    FLOAT pb_ratio "市净率"
+    DATETIME update_time
+}
+
+Industry {
+    INT(PK) industry_id 
+    VARCHAR industry_name 
+}
+
+Concept {
+    INT(PK) concept_id 
+    VARCHAR concept_name 
+}
+
+Shareholder {
+    INT(PK) shareholder_id 
+    INT(FK) stock_id 
+    VARCHAR shareholder_name 
+    FLOAT share_quantity 
+    FLOAT proportion 
+    DATETIME update_time
+}
+
+Executive {
+    INT(PK) executive_id 
+    INT(FK) stock_id
+    VARCHAR executive_name 
+    VARCHAR position "职位"
+    FLOAT salary "年薪"
+    FLOAT share_quantity "持股数量"
+}
+
+ExecutiveShareChange {
+    INT(PK) change_id 
+    INT(FK) executive_id 
+    DATETIME change_date 
+    FLOAT change_quantity "变动数量"
+    FLOAT after_change_quantity "变动后持股"
+    ENUM change_type "变动类型"
+}
+
+Dividend {
+    INT(PK) dividend_id 
+    INT(FK) stock_id 
+    VARCHAR plan "分红方案"
+    DATETIME ex_dividend_date "除权除息日"
+    DATETIME payment_date "派息日"
+    DATETIME announcement_date "公告日"
+}
+
+Event {
+    INT(PK) event_id 
+    INT(FK) stock_id 
+    DATETIME event_date "事件日期"
+    VARCHAR event_content "事件内容"
+    VARCHAR event_type "事件类型"
+}
+
+"视图: 最新行情" {
+    INT(PK) quote_id 
+    INT(FK) stock_id 
+    FLOAT current_price "当前价"
+    INT volume "成交量"
+    FLOAT turnover "成交额"
+    FLOAT market_cap "市值"
+    FLOAT turnover_rate "换手率"
+    FLOAT change "涨跌价"
+    FLOAT change_rate "涨跌幅"
+    DATETIME created_time
+}
+
+"视图: 股东数" {
+    INT(FK) stock_id 
+    INT shareholder_count "股东数"
+}
